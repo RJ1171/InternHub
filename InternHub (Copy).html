@@ -1,0 +1,929 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>InternHub (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a navy header band holds the tabs, one panel per stage of the student's path (overview, match, resume, interview, advisors). */
+:root {
+  --bg: #f1f5f8;
+  --surface: #ffffff;
+  --fg: #12202c;
+  --muted: #566878;
+  --line: #d6dfe6;
+  --accent: #0b7a85;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcf0f2;
+  --hero: #10304a;
+  --hero-fg: #ffffff;
+  --hero-muted: #a9c1d3;
+  --hero-accent: #5fd3dc;
+  --good: #17724a;
+  --good-bg: #dff2e8;
+  --warn: #85500a;
+  --warn-bg: #fbefd3;
+  --bad: #a8261f;
+  --bad-bg: #fbe2e0;
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1720; --surface: #132330; --fg: #e5edf2; --muted: #94a6b5; --line: #25384a;
+    --accent: #4cc3cc; --accent-fg: #06222a; --accent-soft: #11373e;
+    --hero: #0a1219; --hero-fg: #ffffff; --hero-muted: #8fa6b8; --hero-accent: #5fd3dc;
+    --good: #6fdba2; --good-bg: #123826; --warn: #f0b865; --warn-bg: #3a2b0f; --bad: #ff9a92; --bad-bg: #431a1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1720; --surface: #132330; --fg: #e5edf2; --muted: #94a6b5; --line: #25384a;
+  --accent: #4cc3cc; --accent-fg: #06222a; --accent-soft: #11373e;
+  --hero: #0a1219; --hero-fg: #ffffff; --hero-muted: #8fa6b8; --hero-accent: #5fd3dc;
+  --good: #6fdba2; --good-bg: #123826; --warn: #f0b865; --warn-bg: #3a2b0f; --bad: #ff9a92; --bad-bg: #431a1a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.12; letter-spacing: -0.01em; }
+p { margin: 0; }
+button, select, textarea, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* header */
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { padding-top: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand .name { font: 700 24px/1 var(--font-display); letter-spacing: -0.02em; }
+.brand .sub { color: var(--hero-muted); font-size: 13px; margin-top: 4px; }
+.tag { margin-left: auto; font: 500 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hero-accent); border: 1px solid var(--hero-accent); border-radius: 99px; padding: 4px 10px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; margin-top: 20px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { appearance: none; border: 0; background: transparent; color: var(--hero-muted); font-weight: 600; font-size: 14px; padding: 12px 14px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.tab:hover { color: var(--hero-fg); }
+.tab[aria-selected="true"] { color: var(--hero-fg); border-bottom-color: var(--hero-accent); }
+.tab:focus-visible { outline-color: var(--hero-accent); outline-offset: -3px; }
+.count { font: 500 11px var(--font-mono); background: var(--hero-accent); color: #06222a; border-radius: 99px; padding: 2px 7px; }
+
+main { padding-block: 28px 40px; }
+[data-panel] { display: flex; flex-direction: column; gap: 24px; }
+[data-panel][hidden] { display: none; }
+.ph { display: flex; flex-direction: column; gap: 8px; max-width: 64ch; }
+.ph h2 { font-size: 30px; }
+.lead { color: var(--muted); font-size: 16px; }
+.eyebrow { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+/* controls */
+.btn { appearance: none; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.btn:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); filter: none; }
+.btn.ghost[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+label, legend { font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px; padding: 0; }
+select, textarea, input[type="text"] { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+textarea { resize: vertical; line-height: 1.5; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.scroll { max-height: 210px; overflow-y: auto; padding: 2px; }
+.chip { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 7px 12px; border-radius: 99px; font-weight: 500; font-size: 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.note { color: var(--muted); font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.split { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* overview */
+.hero-copy { display: flex; flex-direction: column; gap: 14px; max-width: 62ch; }
+.hero-copy h1 { font-size: clamp(34px, 6vw, 52px); }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.part h3 { font-size: 20px; margin-top: 6px; }
+.part ul, .why { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.flow { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.frow { display: grid; grid-template-columns: 0.8fr 1.2fr 1.2fr; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.frow:first-child { border-top: 0; }
+.fhead { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.fstep { font-weight: 600; }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 16px 18px; border-radius: 0 10px 10px 0; max-width: 72ch; }
+.callout h3 { font-size: 18px; margin-bottom: 6px; }
+
+/* match */
+.results { display: flex; flex-direction: column; gap: 12px; }
+.listing { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.lhead { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.lhead h3 { font-size: 18px; }
+.org { color: var(--muted); font-size: 14px; }
+.meta { font: 400 12px var(--font-mono); color: var(--muted); }
+.score { display: flex; align-items: center; gap: 10px; }
+.num { font: 500 14px var(--font-mono); font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
+.bar { width: 96px; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; display: block; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.listing .btn { align-self: flex-start; padding: 7px 12px; font-size: 13px; }
+.rhead { font: 500 12px var(--font-mono); color: var(--muted); letter-spacing: 0.04em; margin-bottom: 12px; }
+
+/* feedback */
+.big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.big .n { font: 700 56px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.big .of { color: var(--muted); font: 500 14px var(--font-mono); }
+.verdict { font-weight: 600; margin-top: 4px; }
+.checks { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+.checks li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.checks li:first-child { border-top: 0; }
+.checks .t { font-weight: 600; }
+.checks .d { color: var(--muted); font-size: 14px; }
+.pill { font: 500 11px var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; border-radius: 99px; padding: 3px 0; text-align: center; height: fit-content; }
+.pill.pass { background: var(--good-bg); color: var(--good); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.fail { background: var(--bad-bg); color: var(--bad); }
+.flags { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.flag { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+.flag code { font: 400 12.5px var(--font-mono); display: block; overflow-wrap: anywhere; }
+.flag .fix { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.sub-h { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+#resumeText { min-height: 380px; font: 400 13px/1.55 var(--font-mono); }
+
+/* interview */
+.qcard { display: flex; flex-direction: column; gap: 12px; }
+.qcard .q { font: 600 22px/1.25 var(--font-display); text-wrap: balance; }
+.qmeta { font: 500 12px var(--font-mono); color: var(--muted); }
+
+/* advisors */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { appearance: none; border: 0; background: transparent; padding: 9px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.slot { appearance: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 4px; cursor: pointer; text-align: center; font-size: 13px; line-height: 1.3; }
+.slot b { display: block; font-size: 12px; font-family: var(--font-mono); font-weight: 500; color: var(--muted); }
+.slot:hover:not(:disabled) { border-color: var(--accent); }
+.slot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.slot[aria-pressed="true"] b { color: var(--accent-fg); }
+.slot:disabled { background: var(--bg); color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+.packet { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.packet li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.packet li:first-child { border-top: 0; }
+.packet .k { font-weight: 600; }
+.packet .v { color: var(--muted); font-size: 14px; }
+.packet .pill { padding: 3px 10px; }
+.ok { border: 1px solid var(--good); background: var(--good-bg); color: var(--fg); border-radius: 10px; padding: 16px 18px; }
+.ok h3 { font-size: 18px; margin-bottom: 6px; }
+.foot { color: var(--muted); font-size: 13px; max-width: 72ch; padding-top: 4px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 16px; }
+
+a { color: var(--accent); }
+a.btn { text-decoration: none; display: inline-block; }
+a.btn.ghost { color: var(--fg); }
+.facts { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.facts ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 36px; flex-wrap: wrap; }
+.facts li b { display: block; font: 700 30px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.facts li span { color: var(--muted); font-size: 13px; }
+.res { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.res a.rc { text-decoration: none; color: var(--fg); display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.res a.rc:hover { border-color: var(--accent); }
+.res .rc h3 { font-size: 17px; }
+.res .rc p { color: var(--muted); font-size: 14px; }
+.res .rc .go { font: 500 12px var(--font-mono); color: var(--accent); margin-top: auto; padding-top: 6px; letter-spacing: 0.04em; }
+.steps { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; margin: 12px 0 0; }
+.kv dt { color: var(--muted); font: 500 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; padding-top: 3px; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.plain { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+#msgText { font: 400 13.5px/1.55 var(--font-mono); min-height: 280px; }
+@media (max-width: 860px) {
+  .split, .split.even { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .parts { grid-template-columns: minmax(0, 1fr); }
+  .fhead { display: none; }
+  .frow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .frow [data-label]::before { content: attr(data-label); display: block; font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .ph h2 { font-size: 26px; }
+  .tag { margin-left: 0; }
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="6" cy="23" r="3.5" fill="#5fd3dc"/><circle cx="24" cy="7" r="3.5" fill="#5fd3dc"/><path d="M6 23 C 14 23, 16 7, 24 7" fill="none" stroke="#5fd3dc" stroke-width="2"/></svg>
+      <div>
+        <div class="name">InternHub</div>
+        <div class="sub">Internship support for Endicott students</div>
+      </div>
+      
+    </div>
+    <nav class="tabs" role="tablist" aria-label="InternHub sections">
+      <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-tab="path" aria-selected="false" tabindex="-1">Your Endicott path</button>
+      <button class="tab" role="tab" data-tab="match" aria-selected="false" tabindex="-1">Find a match</button>
+      <button class="tab" role="tab" data-tab="resume" aria-selected="false" tabindex="-1">Resume review</button>
+      <button class="tab" role="tab" data-tab="interview" aria-selected="false" tabindex="-1">Interview practice</button>
+      <button class="tab" role="tab" data-tab="advisors" aria-selected="false" tabindex="-1">Advisors <span class="count" id="savedCount" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- OVERVIEW -->
+  <section data-panel="overview" role="tabpanel">
+    <div class="hero-copy">
+      <span class="eyebrow">Career and internship support</span>
+      <h1>Internship help, without the wait.</h1>
+      <p class="lead">InternHub matches you with internship sites, reviews your resume, and helps you practice interviews. Then it hands everything to an advisor, so your meeting starts with the full picture.</p>
+      <div class="row">
+        <button class="btn" data-go="match">Try the match tool</button>
+        <button class="btn ghost" data-go="resume">Review a sample resume</button>
+      </div>
+    </div>
+
+    <div class="parts">
+      <div class="card part">
+        <span class="eyebrow">Match</span>
+        <h3>Find the right internship site</h3>
+        <p class="note" style="margin-top:8px">Ranked by your major, interests, work style, and term, with the reason behind every match.</p>
+        <button class="btn ghost" data-go="match" style="margin-top:14px">Find a match</button>
+      </div>
+      <div class="card part">
+        <span class="eyebrow">Resume</span>
+        <h3>Get your resume reviewed</h3>
+        <p class="note" style="margin-top:8px">Instant feedback on verbs, numbers, and structure, with the exact lines to fix.</p>
+        <button class="btn ghost" data-go="resume" style="margin-top:14px">Review my resume</button>
+      </div>
+      <div class="card part">
+        <span class="eyebrow">Interview</span>
+        <h3>Practice your interview</h3>
+        <p class="note" style="margin-top:8px">Answer common questions and get scored feedback on every response.</p>
+        <button class="btn ghost" data-go="interview" style="margin-top:14px">Start practice</button>
+      </div>
+    </div>
+
+    <div class="card facts">
+      <div class="stack" style="gap:6px;max-width:44ch">
+        <span class="eyebrow">Built for Endicott</span>
+        <h3 style="font-size:22px">Made for the four-year internship program</h3>
+        <p class="note">See what is due in your year, which Endicott tools to use, and who to contact.</p>
+        <div><button class="btn" data-go="path" style="margin-top:6px">See your path</button></div>
+      </div>
+      <ul>
+        <li><b>3</b><span>internships required</span></li>
+        <li><b>120+</b><span>hours per short-term internship</span></li>
+        <li><b>12</b><span>credits for the senior internship</span></li>
+      </ul>
+    </div>
+
+    <div class="stack">
+      <h2 style="font-size:24px">How it works</h2>
+      <div class="flow" role="table" aria-label="Who does what">
+        <div class="frow fhead" role="row"><div role="columnheader">Step</div><div role="columnheader">InternHub</div><div role="columnheader">Your advisor</div></div>
+        <div class="frow" role="row"><div class="fstep" role="cell">Find a site</div><div role="cell" data-label="InternHub">Ranks sites by major, interests, work style, and term</div><div role="cell" data-label="Your advisor">Confirms the fit and opens doors with employers</div></div>
+        <div class="frow" role="row"><div class="fstep" role="cell">Write the resume</div><div role="cell" data-label="InternHub">Flags weak verbs, missing numbers, and missing sections in seconds</div><div role="cell" data-label="Your advisor">Reviews the story the resume tells and the final polish</div></div>
+        <div class="frow" role="row"><div class="fstep" role="cell">Prepare to interview</div><div role="cell" data-label="InternHub">Runs practice questions and scores each answer</div><div role="cell" data-label="Your advisor">Leads mock interviews and coaches on nerves and follow up</div></div>
+        <div class="frow" role="row"><div class="fstep" role="cell">Meet your advisor</div><div role="cell" data-label="InternHub">Builds a packet of your saved sites, resume score, and practice results to send with your meeting request</div><div role="cell" data-label="Your advisor">Starts the meeting with full context and no repeat questions</div></div>
+      </div>
+    </div>
+
+    </section>
+
+  <!-- YOUR ENDICOTT PATH -->
+  <section data-panel="path" role="tabpanel" hidden>
+    <div class="ph">
+      <h2>Your Endicott path</h2>
+      <p class="lead">Endicott's four-year internship program includes three internships and a senior thesis. Pick your year to see what comes next.</p>
+    </div>
+    <div>
+      <label id="yearLabel">I am a</label>
+      <div class="chips" id="yearChips" role="group" aria-labelledby="yearLabel"></div>
+    </div>
+    <div class="split even">
+      <div class="card" id="yearCard" aria-live="polite"></div>
+      <div class="card">
+        <span class="eyebrow">Good to know</span>
+        <ul class="plain">
+          <li>Short-term internships earn 2 credits each. The senior semester internship earns 12.</li>
+          <li>Internships do not have to be paid. Sites are encouraged to pay, and the site sets any pay.</li>
+          <li>You pay normal tuition for the senior semester internship because it is a faculty-supervised, credit-bearing course.</li>
+          <li>Staying on campus for a summer internship has a fee. Local winter-break internships have no housing cost.</li>
+          <li>Your internship courses teach searching, resumes, cover letters, and LinkedIn profiles.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stack">
+      <h2 style="font-size:24px">Endicott tools for your search</h2>
+      <div class="res">
+        <a class="rc" href="https://endicott-csm.symplicity.com/" target="_blank" rel="noopener"><h3>Gulls@Work</h3><p>Submit internship proposals for approval, search internships and jobs, and find events and workshops.</p><span class="go">OPEN GULLS@WORK</span></a>
+        <a class="rc" href="https://internship.endicott.edu" target="_blank" rel="noopener"><h3>Internship Database</h3><p>See past internship sites and contacts you can reach out to.</p><span class="go">OPEN DATABASE</span></a>
+        <a class="rc" href="https://endicott.biginterview.com/" target="_blank" rel="noopener"><h3>Big Interview</h3><p>A virtual interviewer where you record practice answers, review them, and get tips.</p><span class="go">OPEN BIG INTERVIEW</span></a>
+        <a class="rc" href="https://www.endicott.edu/internships-careers/internship-career-services-resources/career-advising" target="_blank" rel="noopener"><h3>Career Advising</h3><p>Explore majors and careers, with assessments that match careers to your skills and interests.</p><span class="go">OPEN CAREER ADVISING</span></a>
+        <a class="rc" href="https://www.theforage.com/landing/Endicott%20College/QMsh6dJRwxejmPaCd/Experience%20without%20boundaries" target="_blank" rel="noopener"><h3>Forage</h3><p>Free, self-paced virtual experience programs from real companies.</p><span class="go">OPEN FORAGE</span></a>
+        <a class="rc" href="https://www.liquidcompass.com/institutions/endicott" target="_blank" rel="noopener"><h3>LiquidCompass</h3><p>Healthcare opportunities at hospitals and facilities across the U.S.</p><span class="go">OPEN LIQUIDCOMPASS</span></a>
+        <a class="rc" href="https://www.linkedin.com/groups/2486969/profile" target="_blank" rel="noopener"><h3>LinkedIn Networking Group</h3><p>Students, alumni, faculty, and staff share job postings and resources.</p><span class="go">OPEN LINKEDIN GROUP</span></a>
+        <a class="rc" href="https://workwithoutlimits.org/" target="_blank" rel="noopener"><h3>Work Without Limits</h3><p>A partner network working to increase employment of people with disabilities.</p><span class="go">OPEN WORK WITHOUT LIMITS</span></a>
+      </div>
+    </div>
+
+    <div class="split even">
+      <div class="card">
+        <span class="eyebrow">Contact</span>
+        <h3 style="font-size:20px;margin-top:6px">Internship &amp; Career Center</h3>
+        <dl class="kv">
+          <dt>Location</dt><dd>Diane M. Halle Library, First Floor<br>376 Hale Street, Beverly, MA 01915</dd>
+          <dt>Phone</dt><dd>978-998-7762</dd>
+          <dt>Email</dt><dd>careers@endicott.edu</dd>
+        </dl>
+        <div class="row" style="margin-top:14px">
+          <button class="btn ghost" type="button" data-copy="careers@endicott.edu">Copy email</button>
+          <span class="note" id="mailNote" role="status"></span>
+        </div>
+        <p class="note" style="margin-top:12px">Office hours are not listed on the Center's page, so call or email to confirm.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Who to ask</span>
+        <ul class="plain">
+          <li><b>Short-term internships (100 and 200 level):</b> your school's Internship Faculty</li>
+          <li><b>Senior internship (480):</b> your 480 faculty member</li>
+          <li><b>Career advising and everything else:</b> the Internship &amp; Career Center</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATCH -->
+  <section data-panel="match" role="tabpanel" hidden>
+    <div class="ph">
+      <h2>Find a match</h2>
+      <p class="lead">Tell us about yourself. We rank internship sites and explain why each one fits.</p>
+    </div>
+    <div class="split">
+      <form class="card stack" id="matchForm">
+        <div><label for="major">Major</label><select id="major"></select></div>
+        <fieldset><legend>Interests</legend><div class="chips scroll" id="interestChips"></div></fieldset>
+        <div><label for="format">Work style</label>
+          <select id="format"><option>Any</option><option>In person</option><option>Hybrid</option><option>Remote</option></select></div>
+        <div><label for="term">Term</label>
+          <select id="term"><option>Any</option><option>Fall</option><option>Spring</option><option>Summer</option></select></div>
+        <p class="note">The list re-ranks as you change your profile. Majors come from Endicott's school pages. See the full list in <a href="https://endicott.edu/academics/programs-of-study" target="_blank" rel="noopener">Programs of Study</a>.</p>
+      </form>
+      <div>
+        <div class="rhead" id="matchHead"></div>
+        <div class="results" id="matchResults"></div>
+        <div class="card" style="margin-top:12px">
+          <h3 style="font-size:18px">Ready to apply?</h3>
+          <p class="note" style="margin-top:6px">Search current openings and past internship sites in Endicott's own tools.</p>
+          <div class="row" style="margin-top:12px">
+            <a class="btn" href="https://endicott-csm.symplicity.com/" target="_blank" rel="noopener">Open Gulls@Work</a>
+            <a class="btn ghost" href="https://internship.endicott.edu" target="_blank" rel="noopener">Internship Database</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUME -->
+  <section data-panel="resume" role="tabpanel" hidden>
+    <div class="ph">
+      <h2>Resume review</h2>
+      <p class="lead">Paste your resume as plain text. We check it in seconds and point to the exact lines to fix.</p>
+    </div>
+    <div class="split even">
+      <div class="stack">
+        <div>
+          <label for="resumeText">Resume text</label>
+          <textarea id="resumeText" spellcheck="false"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="reviewBtn" type="button">Review my resume</button>
+          <button class="btn ghost" id="clearResume" type="button">Clear</button>
+        </div>
+        <p class="note">Next, take your resume to your Internship Faculty or the Internship &amp; Career Center for a personal review.</p>
+      </div>
+      <div class="card" id="resumeOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- INTERVIEW -->
+  <section data-panel="interview" role="tabpanel" hidden>
+    <div class="ph">
+      <h2>Interview practice</h2>
+      <p class="lead">Pick a question type, write your answer the way you would say it, and get feedback right away.</p>
+    </div>
+    <div class="split even">
+      <div class="stack">
+        <div>
+          <label id="ivTypeLabel">Question type</label>
+          <div class="chips" id="ivTypes" role="group" aria-labelledby="ivTypeLabel"></div>
+        </div>
+        <div class="card qcard">
+          <div class="qmeta" id="ivMeta"></div>
+          <div class="q" id="ivQuestion"></div>
+          <div>
+            <label for="ivAnswer">Your answer</label>
+            <textarea id="ivAnswer" rows="9"></textarea>
+            <p class="note" id="ivCount" style="margin-top:6px"></p>
+          </div>
+          <div class="row">
+            <button class="btn" id="ivFeedback" type="button">Get feedback</button>
+            <button class="btn ghost" id="ivNext" type="button">Next question</button>
+            <a class="btn ghost" href="https://endicott.biginterview.com/" target="_blank" rel="noopener">Practice on video</a>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="ivOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ADVISORS -->
+  <section data-panel="advisors" role="tabpanel" hidden>
+    <div class="ph">
+      <h2>Meet an advisor</h2>
+      <p class="lead">Your matches, resume review, and practice results become a packet. Build a ready-to-send message for the Internship &amp; Career Center and bring the full picture to your meeting.</p>
+    </div>
+    <div class="split even">
+      <div class="card">
+        <h3 style="font-size:19px">Your advisor packet</h3>
+        <ul class="packet" id="packet" style="margin-top:8px"></ul>
+      </div>
+      <div class="card stack">
+        <div><label for="topic">What do you need help with?</label>
+          <select id="topic"><option>Choosing an internship site</option><option>Resume review</option><option>Mock interview</option><option>Reaching out to an employer</option><option>Planning my internship requirements</option><option>Something else</option></select></div>
+        <fieldset><legend>Days that work for you</legend><div class="chips" id="dayChips"></div></fieldset>
+        <div><label for="tod">Time of day</label>
+          <select id="tod"><option>Any time</option><option>Mornings</option><option>Afternoons</option></select></div>
+        <div><label for="note">Note for your advisor (optional)</label>
+          <textarea id="note" rows="3"></textarea></div>
+        <div class="row"><button class="btn" id="buildMsg" type="button">Build my message</button></div>
+      </div>
+    </div>
+    <div class="card stack" id="msgCard" hidden>
+      <h3 style="font-size:19px">Your message</h3>
+      <textarea id="msgText" rows="12" readonly></textarea>
+      <div class="row"><button class="btn" id="copyMsg" type="button">Copy message</button><span class="note" id="copyNote" role="status"></span></div>
+      <p class="note">Send it to careers@endicott.edu or call 978-998-7762 to set up a time. For a short-term internship, your school's Internship Faculty can help too.</p>
+    </div>
+  </section>
+
+  <p class="foot">InternHub is an independent student project and is not an official Endicott College website. Program details come from <a href="https://endicott.edu/internships-careers" target="_blank" rel="noopener">endicott.edu</a>. Check with the Internship &amp; Career Center before you plan around them.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var listJoin = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+
+  var state = { saved: new Set(), resume: null, practice: { count: 0, scores: [] }, year: 'Sophomore', days: new Set() };
+
+  /* ---------- tabs ---------- */
+  function show(tab) {
+    $$('[data-tab]').forEach(function (b) {
+      var on = b.dataset.tab === tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $$('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== tab; });
+    if (tab === 'advisors') { renderPacket(); }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
+  $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.go); }); });
+  $('.tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = $$('[data-tab]');
+    var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+    var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    show(n.dataset.tab); n.focus();
+  });
+
+  /* ---------- match ---------- */
+  var MAJOR_GROUPS = [
+    { field: 'Business', majors: ['Accounting', 'Business Management', 'Entrepreneurship', 'Events Management', 'Finance', 'Healthcare Management', 'Hospitality Management', 'International Business', 'Marketing'] },
+    { field: 'Education', majors: ['Early Childhood Teacher Licensure', 'Elementary Teacher Licensure', 'Secondary Teacher Licensure', 'Interdisciplinary Studies', 'Interdisciplinary Studies: Educational Studies', 'Interdisciplinary Studies: Montessori Learning'] },
+    { field: 'Nursing and health', majors: ['Nursing', 'Accelerated Nursing (ABSN)', 'Nursing (RN to BSN)'] },
+    { field: 'Science and technology', majors: ['Applied Mathematics', 'Applied Mathematics: Actuarial Science', 'Applied Mathematics: Data Science with AI', 'Bioengineering', 'Biology and Biotechnology', 'Computer Science', 'Engineering', 'Environmental Science'] },
+    { field: 'Social sciences', majors: ['Criminal Justice', 'Political Science', 'Psychology'] },
+    { field: 'Communication and humanities', majors: ['Communication', 'Marketing Communication/Advertising', 'Digital Media: Journalism', 'Digital Media: TV/Film Production', 'English', 'History', 'Liberal Studies'] },
+    { field: 'Sport science', majors: ['Esports Management', 'Sport Management', 'Exercise Science', 'Exercise Science/Pre-Professional Athletic Training'] },
+    { field: 'Visual and performing arts', majors: ['Architectural Studies', 'Art Therapy', 'Expressive Arts Therapy', 'Graphic Design', 'Interior Architecture', 'Photography', 'Performing Arts', 'Studio Art'] }
+  ];
+  var FIELD_OF = {};
+  MAJOR_GROUPS.forEach(function (g) { g.majors.forEach(function (m) { FIELD_OF[m] = g.field; }); });
+  var INTERESTS = ['Finance', 'Accounting and tax', 'Sales', 'Marketing and social', 'Entrepreneurship', 'Operations', 'International and travel', 'Events', 'Restaurants and hospitality', 'Sports', 'Fitness and wellness', 'Esports and gaming', 'Healthcare', 'Mental health and counseling', 'Education and teaching', 'Nonprofit', 'Public service and government', 'Law and justice', 'Technology', 'Data and AI', 'Engineering', 'Research and lab work', 'Environment and sustainability', 'Design and creative', 'Media and film', 'Writing and journalism'];
+  var ALL = ['Fall', 'Spring', 'Summer'];
+  var LISTINGS = [
+    { id: 'l1', title: 'Marketing and Operations Intern', org: 'Harborview Brewing Co.', majors: ['Business Management', 'Marketing', 'Hospitality Management'], tags: ['Restaurants and hospitality', 'Marketing and social', 'Operations', 'Entrepreneurship'], format: 'In person', place: 'Salem, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l2', title: 'Finance Analyst Intern', org: 'Northshore Credit Union', majors: ['Finance', 'Business Management', 'Accounting'], tags: ['Finance', 'Sales'], format: 'Hybrid', place: 'Danvers, MA', terms: ALL },
+    { id: 'l3', title: 'Healthcare Operations Intern', org: 'Bayside Medical Group', majors: ['Healthcare Management', 'Business Management', 'Psychology'], tags: ['Healthcare', 'Operations'], format: 'In person', place: 'Lynn, MA', terms: ['Spring', 'Summer'] },
+    { id: 'l4', title: 'Sales Development Intern', org: 'Cobalt Software', majors: ['Business Management', 'Marketing', 'Computer Science'], tags: ['Technology', 'Sales'], format: 'Remote', place: 'Remote', terms: ALL },
+    { id: 'l5', title: 'Game Day and Fan Engagement Intern', org: 'Harbor City Hawks', majors: ['Sport Management', 'Marketing', 'Communication'], tags: ['Sports', 'Marketing and social', 'Events'], format: 'In person', place: 'Brockton, MA', terms: ['Spring', 'Summer'] },
+    { id: 'l6', title: 'Investment Research Intern', org: 'Whitcomb Wealth Partners', majors: ['Finance'], tags: ['Finance', 'Entrepreneurship'], format: 'In person', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l7', title: 'Programs and Outreach Intern', org: 'Coastline Youth Alliance', majors: ['Psychology', 'Communication', 'Business Management', 'Interdisciplinary Studies'], tags: ['Nonprofit', 'Marketing and social'], format: 'Hybrid', place: 'Gloucester, MA', terms: ALL },
+    { id: 'l8', title: 'Startup Operations Intern', org: 'Tidewater Labs', majors: ['Business Management', 'Entrepreneurship', 'Computer Science', 'Marketing'], tags: ['Entrepreneurship', 'Technology', 'Operations'], format: 'Hybrid', place: 'Boston, MA', terms: ['Fall', 'Spring'] },
+    { id: 'l9', title: 'Social Media Content Intern', org: 'Pinecrest Hotels', majors: ['Marketing', 'Communication', 'Marketing Communication/Advertising'], tags: ['Marketing and social', 'Restaurants and hospitality'], format: 'Remote', place: 'Remote', terms: ALL },
+    { id: 'l10', title: 'Patient Care Intern', org: 'Seaside Rehabilitation', majors: ['Nursing', 'Accelerated Nursing (ABSN)', 'Nursing (RN to BSN)'], tags: ['Healthcare'], format: 'In person', place: 'Salem, MA', terms: ['Spring', 'Summer'] },
+    { id: 'l11', title: 'Accounting and Bookkeeping Intern', org: 'Mercer and Lowe CPAs', majors: ['Accounting', 'Finance', 'Business Management'], tags: ['Accounting and tax', 'Finance'], format: 'In person', place: 'Peabody, MA', terms: ['Spring', 'Summer'] },
+    { id: 'l12', title: 'Software Engineering Intern', org: 'Lumen Data Systems', majors: ['Computer Science', 'Engineering', 'Applied Mathematics'], tags: ['Technology', 'Data and AI', 'Engineering'], format: 'Hybrid', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l13', title: 'Data Analyst Intern', org: 'Beacon Insurance Group', majors: ['Applied Mathematics', 'Applied Mathematics: Actuarial Science', 'Applied Mathematics: Data Science with AI', 'Computer Science', 'Finance'], tags: ['Data and AI', 'Finance'], format: 'Hybrid', place: 'Burlington, MA', terms: ALL },
+    { id: 'l14', title: 'Lab Research Intern', org: 'Bayline Biosciences', majors: ['Bioengineering', 'Biology and Biotechnology', 'Engineering'], tags: ['Research and lab work', 'Healthcare'], format: 'In person', place: 'Woburn, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l15', title: 'Environmental Field Intern', org: 'Cape Ann Conservation Trust', majors: ['Environmental Science', 'Biology and Biotechnology'], tags: ['Environment and sustainability', 'Nonprofit', 'Research and lab work'], format: 'In person', place: 'Gloucester, MA', terms: ['Summer'] },
+    { id: 'l16', title: 'Manufacturing Engineering Intern', org: 'Harborline Manufacturing', majors: ['Engineering', 'Bioengineering'], tags: ['Engineering', 'Operations'], format: 'In person', place: 'Danvers, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l17', title: 'Elementary Classroom Intern', org: 'Harbor Elementary School', majors: ['Elementary Teacher Licensure', 'Interdisciplinary Studies: Educational Studies', 'Interdisciplinary Studies'], tags: ['Education and teaching'], format: 'In person', place: 'Salem, MA', terms: ['Fall', 'Spring'] },
+    { id: 'l18', title: 'Early Childhood Program Intern', org: 'Little Harbor Learning Center', majors: ['Early Childhood Teacher Licensure', 'Interdisciplinary Studies: Educational Studies', 'Psychology'], tags: ['Education and teaching', 'Nonprofit'], format: 'In person', place: 'Peabody, MA', terms: ALL },
+    { id: 'l19', title: 'Montessori Guide Intern', org: 'Seaview Montessori School', majors: ['Interdisciplinary Studies: Montessori Learning', 'Early Childhood Teacher Licensure'], tags: ['Education and teaching'], format: 'In person', place: 'Marblehead, MA', terms: ['Fall', 'Spring'] },
+    { id: 'l20', title: 'High School Teaching Intern', org: 'Northfield Regional High School', majors: ['Secondary Teacher Licensure', 'History', 'English'], tags: ['Education and teaching'], format: 'In person', place: 'Danvers, MA', terms: ['Fall', 'Spring'] },
+    { id: 'l21', title: 'Graphic Design Intern', org: 'Brightline Creative', majors: ['Graphic Design', 'Photography', 'Marketing Communication/Advertising'], tags: ['Design and creative', 'Marketing and social'], format: 'Hybrid', place: 'Boston, MA', terms: ALL },
+    { id: 'l22', title: 'Architecture and Interiors Intern', org: 'Corbel Architects', majors: ['Architectural Studies', 'Interior Architecture'], tags: ['Design and creative'], format: 'In person', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l23', title: 'Art Therapy Intern', org: 'Seaside Wellness Center', majors: ['Art Therapy', 'Expressive Arts Therapy', 'Psychology'], tags: ['Mental health and counseling', 'Healthcare', 'Design and creative'], format: 'In person', place: 'Salem, MA', terms: ['Spring', 'Summer'] },
+    { id: 'l24', title: 'Newsroom Intern', org: 'North Shore Ledger', majors: ['Digital Media: Journalism', 'Communication', 'English', 'History'], tags: ['Writing and journalism', 'Media and film'], format: 'In person', place: 'Lynn, MA', terms: ALL },
+    { id: 'l25', title: 'Video Production Intern', org: 'Tidal Pictures', majors: ['Digital Media: TV/Film Production', 'Photography', 'Performing Arts'], tags: ['Media and film', 'Design and creative'], format: 'In person', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l26', title: 'Arts Programming Intern', org: 'Lanternlight Theatre Company', majors: ['Performing Arts', 'Studio Art', 'Liberal Studies'], tags: ['Design and creative', 'Events', 'Nonprofit'], format: 'In person', place: 'Gloucester, MA', terms: ALL },
+    { id: 'l27', title: 'Esports Operations Intern', org: 'Pixel Harbor Arena', majors: ['Esports Management', 'Sport Management', 'Events Management'], tags: ['Esports and gaming', 'Sports', 'Events', 'Technology'], format: 'In person', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l28', title: 'Strength and Conditioning Intern', org: 'Summit Performance Lab', majors: ['Exercise Science', 'Exercise Science/Pre-Professional Athletic Training'], tags: ['Fitness and wellness', 'Sports', 'Healthcare'], format: 'In person', place: 'Newburyport, MA', terms: ALL },
+    { id: 'l29', title: 'Victim Services Intern', org: 'Harbor County Advocacy Office', majors: ['Criminal Justice', 'Psychology', 'Political Science'], tags: ['Law and justice', 'Public service and government', 'Nonprofit'], format: 'In person', place: 'Salem, MA', terms: ALL },
+    { id: 'l30', title: 'Legislative Intern', org: 'Office of a State Representative', majors: ['Political Science', 'History', 'Criminal Justice', 'Liberal Studies'], tags: ['Public service and government', 'Law and justice', 'Writing and journalism'], format: 'Hybrid', place: 'Boston, MA', terms: ALL },
+    { id: 'l31', title: 'Events Coordinator Intern', org: 'Grand Lantern Hotel', majors: ['Events Management', 'Hospitality Management', 'Marketing'], tags: ['Events', 'Restaurants and hospitality'], format: 'In person', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l32', title: 'International Trade Intern', org: 'Meridian Trade Co.', majors: ['International Business', 'Business Management', 'Marketing'], tags: ['International and travel', 'Sales'], format: 'Hybrid', place: 'Boston, MA', terms: ['Summer', 'Fall'] },
+    { id: 'l33', title: 'Publishing and Editorial Intern', org: 'Granite Press', majors: ['English', 'History', 'Liberal Studies', 'Communication'], tags: ['Writing and journalism'], format: 'Remote', place: 'Remote', terms: ALL },
+    { id: 'l34', title: 'Community Wellness Intern', org: 'Cove Community Health Center', majors: ['Healthcare Management', 'Exercise Science', 'Psychology', 'Nursing'], tags: ['Healthcare', 'Fitness and wellness', 'Nonprofit'], format: 'In person', place: 'Lynn, MA', terms: ['Spring', 'Summer'] }
+  ];
+  var profile = { major: 'Business Management', interests: new Set(['Finance', 'Entrepreneurship']), format: 'Any', term: 'Any' };
+
+  $('#major').innerHTML = MAJOR_GROUPS.map(function (g) { return '<optgroup label="' + esc(g.field) + '">' + g.majors.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  $('#major').value = profile.major;
+  function renderChips() {
+    $('#interestChips').innerHTML = INTERESTS.map(function (t) {
+      return '<button type="button" class="chip" data-int="' + esc(t) + '" aria-pressed="' + profile.interests.has(t) + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  renderChips();
+  $('#interestChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-int]'); if (!b) return;
+    var t = b.dataset.int;
+    if (profile.interests.has(t)) profile.interests.delete(t); else profile.interests.add(t);
+    renderChips(); renderMatch();
+  });
+  $('#major').addEventListener('change', function (e) { profile.major = e.target.value; renderMatch(); });
+  $('#format').addEventListener('change', function (e) { profile.format = e.target.value; renderMatch(); });
+  $('#term').addEventListener('change', function (e) { profile.term = e.target.value; renderMatch(); });
+  $('#matchForm').addEventListener('submit', function (e) { e.preventDefault(); });
+
+  function scoreListing(l) {
+    var s = 0, why = [];
+    if (l.majors.indexOf(profile.major) > -1) { s += 40; why.push('Fits your major (' + profile.major + ')'); }
+    else if (l.majors.some(function (m) { return FIELD_OF[m] === FIELD_OF[profile.major]; })) { s += 20; why.push('Related to your area (' + FIELD_OF[profile.major] + ')'); }
+    var hit = l.tags.filter(function (t) { return profile.interests.has(t); });
+    if (hit.length) { s += Math.min(40, hit.length * 20); why.push('Matches your interest in ' + listJoin(hit)); }
+    if (profile.format === 'Any') { s += 10; }
+    else if (l.format === profile.format) { s += 10; why.push(l.format + ', as you asked'); }
+    else if (l.format === 'Hybrid') { s += 5; why.push('Hybrid, so partly flexible'); }
+    if (profile.term === 'Any') { s += 10; }
+    else if (l.terms.indexOf(profile.term) > -1) { s += 10; why.push('Open in ' + profile.term); }
+    if (!why.length) why.push('Weak fit so far. Try changing the profile.');
+    return { s: s, why: why };
+  }
+  function renderMatch() {
+    var ranked = LISTINGS.map(function (l) { var r = scoreListing(l); return { l: l, s: r.s, why: r.why }; })
+      .sort(function (a, b) { return b.s - a.s; }).slice(0, 6);
+    $('#matchHead').textContent = 'TOP ' + ranked.length + ' OF ' + LISTINGS.length + ' SITES FOR ' + profile.major.toUpperCase();
+    $('#matchResults').innerHTML = ranked.map(function (r) {
+      var l = r.l, saved = state.saved.has(l.id);
+      return '<article class="listing">' +
+        '<div class="lhead"><div><h3>' + esc(l.title) + '</h3><div class="org">' + esc(l.org) + '</div></div>' +
+        '<div class="score" role="img" aria-label="' + r.s + ' percent match"><span class="num">' + r.s + '%</span><span class="bar"><i style="width:' + r.s + '%"></i></span></div></div>' +
+        '<div class="meta">' + esc(l.place) + ' · ' + esc(l.format) + ' · ' + esc(l.terms.join(', ')) + '</div>' +
+        '<ul class="why">' + r.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+        '<button type="button" class="btn ghost" data-save="' + l.id + '" aria-pressed="' + saved + '">' + (saved ? 'Saved for advisor' : 'Save for advisor') + '</button>' +
+        '</article>';
+    }).join('');
+  }
+  $('#matchResults').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-save]'); if (!b) return;
+    var id = b.dataset.save;
+    if (state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
+    updateCount(); renderMatch();
+  });
+  function updateCount() {
+    var c = $('#savedCount'); c.textContent = state.saved.size; c.hidden = state.saved.size === 0;
+  }
+  renderMatch();
+
+  /* ---------- resume ---------- */
+  var SAMPLE = [
+    'SAMPLE STUDENT',
+    'sample.student@example.edu | Massachusetts',
+    '',
+    'EDUCATION',
+    'Example College, B.S. Business Management, expected May 2028',
+    "GPA 3.4, Dean's List Fall 2025",
+    '',
+    'EXPERIENCE',
+    'Server, Example Grill (Summer 2026)',
+    '- Responsible for taking orders and serving tables',
+    '- Helped train 3 new employees during the busy season',
+    '- Worked on keeping the dining room clean and organized',
+    '- I handled customer complaints when managers were busy',
+    '',
+    'Co-founder, Example Lawn Care (Summer 2025)',
+    '- Started a lawn care service with two friends and signed 25 weekly customers',
+    '- Managed scheduling and billing in a spreadsheet',
+    '- Posted before and after photos online to get new customers',
+    '',
+    'ACTIVITIES',
+    'Varsity team member, Example College (2025 to present)',
+    '- Balance 20 hours of practice and games each week with a full course load',
+    '',
+    'SKILLS',
+    'Excel, customer service, teamwork, time management'
+  ].join('\n');
+  $('#resumeText').value = SAMPLE;
+
+  var STRONG = new Set(['led', 'lead', 'managed', 'manage', 'built', 'build', 'created', 'create', 'organized', 'organize', 'trained', 'train', 'increased', 'reduced', 'developed', 'designed', 'coordinated', 'analyzed', 'launched', 'improved', 'served', 'sold', 'planned', 'ran', 'run', 'grew', 'supported', 'implemented', 'presented', 'balance', 'balanced', 'started', 'founded', 'negotiated', 'tracked', 'wrote', 'taught', 'opened', 'saved']);
+  var WEAK = /^(responsible for|helped|worked on|duties included|assisted with|in charge of|tasked with|participated in)\b/i;
+
+  function reviewResume(text) {
+    var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var bullets = lines.filter(function (l) { return /^[-•*–]\s+/.test(l); }).map(function (l) { return l.replace(/^[-•*–]\s+/, ''); });
+    var words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    var checks = [], flags = [];
+    function add(label, weight, status, detail) { checks.push({ label: label, weight: weight, status: status, detail: detail }); }
+
+    add('Contact info', 10, /[\w.+-]+@[\w-]+\.[\w.]+/.test(text) ? 'pass' : 'fail',
+      /[\w.+-]+@[\w-]+\.[\w.]+/.test(text) ? 'Email address found.' : 'Add an email address near the top.');
+
+    var secs = [['Education', /education/i], ['Experience', /experience/i], ['Skills', /skills/i]];
+    var missing = secs.filter(function (s) { return !s[1].test(text); }).map(function (s) { return s[0]; });
+    add('Standard sections', 15, missing.length === 0 ? 'pass' : (missing.length === 1 ? 'warn' : 'fail'),
+      missing.length === 0 ? 'Education, Experience, and Skills are all there.' : 'Missing: ' + missing.join(', ') + '.');
+
+    add('Enough bullet points', 10, bullets.length >= 4 ? 'pass' : 'fail',
+      bullets.length >= 4 ? bullets.length + ' bullets found.' : 'Only ' + bullets.length + ' bullets. Aim for 3 to 5 under each role.');
+
+    var strongCount = 0;
+    bullets.forEach(function (b) {
+      var first = (b.split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z]/g, '');
+      var good = !WEAK.test(b) && (STRONG.has(first) || /^[a-z]{3,}ed$/.test(first));
+      if (good) strongCount++;
+      else flags.push({ line: b, fix: WEAK.test(b) ? 'Weak opener. Start with a strong verb like Led, Built, Organized, or Trained.' : 'Start with a strong action verb instead.' });
+    });
+    var vr = bullets.length ? strongCount / bullets.length : 0;
+    add('Strong action verbs', 25, vr >= 0.75 ? 'pass' : (vr >= 0.4 ? 'warn' : 'fail'),
+      strongCount + ' of ' + bullets.length + ' bullets start with a strong verb.');
+
+    var metricBullets = bullets.filter(function (b) { return /\d|%|\$/.test(b); });
+    var mr = bullets.length ? metricBullets.length / bullets.length : 0;
+    add('Numbers and results', 25, mr >= 0.5 ? 'pass' : (mr > 0 ? 'warn' : 'fail'),
+      metricBullets.length + ' of ' + bullets.length + ' bullets include a number. Say how many, how much, or how often.');
+    var noMetric = bullets.filter(function (b) { return !/\d|%|\$/.test(b) && !flags.some(function (f) { return f.line === b; }); });
+    noMetric.slice(0, 2).forEach(function (b) { flags.push({ line: b, fix: 'Add a number. How many customers, how much time, how much money?' }); });
+
+    add('Length', 10, words >= 150 && words <= 600 ? 'pass' : 'warn',
+      words + ' words. ' + (words < 150 ? 'A bit short. Add detail to your strongest roles.' : (words > 600 ? 'Long. Cut to one page.' : 'Good size for one page.')));
+
+    var fp = bullets.filter(function (b) { return /\b(I|my|me|myself)\b/.test(b); });
+    fp.forEach(function (b) { if (!flags.some(function (f) { return f.line === b; })) flags.push({ line: b, fix: 'Drop "I" and "my". Start with the verb.' }); else { var f = flags.find(function (x) { return x.line === b; }); f.fix += ' Also drop "I" and "my".'; } });
+    add('No first person', 5, fp.length === 0 ? 'pass' : 'warn',
+      fp.length === 0 ? 'No "I" or "my" in the bullets.' : fp.length + ' bullet' + (fp.length > 1 ? 's use' : ' uses') + ' "I" or "my".');
+
+    var pts = checks.reduce(function (a, c) { return a + (c.status === 'pass' ? c.weight : (c.status === 'warn' ? c.weight / 2 : 0)); }, 0);
+    return { score: Math.round(pts), checks: checks, flags: flags };
+  }
+  var PILL = { pass: 'Pass', warn: 'Check', fail: 'Fix' };
+  function verdict(score) { return score >= 85 ? 'Ready for an advisor to polish.' : (score >= 60 ? 'Good start. Fix the flagged lines, then send it to an advisor.' : 'Needs work before it goes to an employer.'); }
+  function renderResume(r, canSend) {
+    $('#resumeOut').innerHTML =
+      '<div class="big"><span class="n">' + r.score + '</span><span class="of">/ 100</span></div>' +
+      '<div class="verdict">' + esc(verdict(r.score)) + '</div>' +
+      '<ul class="checks">' + r.checks.map(function (c) {
+        return '<li><span class="pill ' + c.status + '">' + PILL[c.status] + '</span><div><div class="t">' + esc(c.label) + '</div><div class="d">' + esc(c.detail) + '</div></div></li>';
+      }).join('') + '</ul>' +
+      (r.flags.length ? '<div class="sub-h">Lines to fix</div><div class="flags">' + r.flags.slice(0, 6).map(function (f) {
+        return '<div class="flag"><code>' + esc(f.line) + '</code><div class="fix">' + esc(f.fix) + '</div></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="row" style="margin-top:18px"><button type="button" class="btn" id="sendResume"' + (canSend ? '' : ' disabled') + '>' + (state.resume && canSend ? 'Added to advisor packet' : 'Add to advisor packet') + '</button>' +
+      (canSend ? '' : '<span class="note">Press Review to enable.</span>') + '</div>';
+  }
+  var lastReview = reviewResume(SAMPLE);
+  renderResume(lastReview, false);
+  $('#reviewBtn').addEventListener('click', function () {
+    lastReview = reviewResume($('#resumeText').value);
+    state.resume = { score: lastReview.score, flags: lastReview.flags.length };
+    renderResume(lastReview, true);
+  });
+  $('#clearResume').addEventListener('click', function () { $('#resumeText').value = ''; $('#resumeText').focus(); });
+  $('#resumeOut').addEventListener('click', function (e) {
+    if (e.target.id === 'sendResume') { state.resume = { score: lastReview.score, flags: lastReview.flags.length }; e.target.textContent = 'Added to advisor packet'; }
+  });
+
+  /* ---------- interview ---------- */
+  var QS = {
+    'Behavioral': ['Tell me about a time you led a team.', 'Describe a time you handled a conflict with a coworker or teammate.', 'Tell me about a time you made a mistake. What happened next?', 'Describe a time you had to learn something quickly.'],
+    'About you': ['Tell me about yourself.', 'What is your biggest strength?', 'What is something you are still working on?', 'Where do you want to be in five years?'],
+    'Role fit': ['Why do you want this internship?', 'Why are you interested in this field?', 'How would you handle three tasks that are all due today?', 'What do you hope to learn here?']
+  };
+  var EXAMPLE_ANSWER = 'Last summer I started a lawn care service with two friends. I was in charge of scheduling, so I built a weekly calendar and called each customer the night before. We signed 25 weekly customers by August. One week we double booked two yards, so I split the crew and we finished both by dinner. I learned that clear communication keeps a small team on track.';
+  var iv = { type: 'Behavioral', idx: 0 };
+
+  function renderIvTypes() {
+    $('#ivTypes').innerHTML = Object.keys(QS).map(function (t) {
+      return '<button type="button" class="chip" data-ivt="' + esc(t) + '" aria-pressed="' + (iv.type === t) + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  function renderQuestion() {
+    $('#ivMeta').textContent = 'QUESTION ' + (iv.idx + 1) + ' OF ' + QS[iv.type].length;
+    $('#ivQuestion').textContent = QS[iv.type][iv.idx];
+    updateWordCount();
+  }
+  function updateWordCount() {
+    var w = wordCount($('#ivAnswer').value);
+    $('#ivCount').textContent = w + ' words. About 80 to 220 works well, which is roughly one minute out loud.';
+  }
+  function wordCount(t) { return t.trim() ? t.trim().split(/\s+/).length : 0; }
+
+  function analyze(answer, type) {
+    var w = wordCount(answer);
+    var iC = (answer.match(/\bI\b/g) || []).length;
+    var weC = (answer.match(/\bwe\b/gi) || []).length;
+    var fill = (answer.match(/\b(um|uh|like|basically|you know|kind of|sort of|stuff|literally)\b/gi) || []).length;
+    var specific = /\d/.test(answer) || /(for example|for instance|one time|last (summer|year|semester)|this (summer|year|semester))/i.test(answer);
+    var checks = [];
+    function add(label, weight, status, detail) { checks.push({ label: label, weight: weight, status: status, detail: detail }); }
+
+    add('Length', 25, (w >= 80 && w <= 220) ? 'pass' : ((w >= 50 && w < 80) || (w > 220 && w <= 300) ? 'warn' : 'fail'),
+      w + ' words. ' + (w < 80 ? 'Add more detail about what you did.' : (w > 220 ? 'Trim it. Lead with the point.' : 'Right range.')));
+    add('You own the story', 15, (iC >= 3 && iC >= weC) ? 'pass' : (iC >= 1 ? 'warn' : 'fail'),
+      'You said "I" ' + iC + ' time' + (iC === 1 ? '' : 's') + ' and "we" ' + weC + '. Say what you personally did.');
+    add('Specific example', 20, specific ? 'pass' : 'warn',
+      specific ? 'You gave a real example with detail.' : 'Add a real moment or a number so it sticks.');
+    add('Filler words', 15, fill <= 1 ? 'pass' : (fill <= 3 ? 'warn' : 'fail'),
+      fill + ' filler word' + (fill === 1 ? '' : 's') + ' found. Cut words like "like", "basically", and "stuff".');
+
+    if (type === 'Behavioral') {
+      var S = /\b(when|during|last (summer|year|semester)|while|at my|in my|this (summer|year|semester))\b/i.test(answer);
+      var T = /\b(goal|needed to|had to|in charge|responsible|my job|task|asked to|needed)\b/i.test(answer);
+      var A = /\bI (decided|created|built|led|organized|asked|set|started|made|talked|worked|planned|called|wrote|taught|split|chose|took|ran)\b/i.test(answer);
+      var R = /\b(result|as a result|ended up|increased|reduced|saved|improved|learned|outcome|grew|finished|completed|signed)\b|\d/i.test(answer);
+      var got = [S, T, A, R].filter(Boolean).length;
+      var names = ['Situation', 'Task', 'Action', 'Result'];
+      var miss = names.filter(function (n, i) { return ![S, T, A, R][i]; });
+      add('STAR structure', 25, got >= 4 ? 'pass' : (got >= 2 ? 'warn' : 'fail'),
+        got >= 4 ? 'Situation, Task, Action, and Result are all there.' : 'Missing: ' + miss.join(', ') + '.');
+    } else {
+      var tie = /(intern|learn|career|goal|role|field|team|skills|grow|experience|company|industry)/i.test(answer);
+      add('Ties to the role', 25, tie ? 'pass' : 'warn', tie ? 'You connect the answer to the role or your goals.' : 'Connect your answer to the internship or your career goals.');
+    }
+    var pts = checks.reduce(function (a, c) { return a + (c.status === 'pass' ? c.weight : (c.status === 'warn' ? c.weight / 2 : 0)); }, 0);
+    var firstFix = checks.filter(function (c) { return c.status !== 'pass'; }).sort(function (a, b) { return b.weight - a.weight; })[0];
+    return { score: Math.round(pts), checks: checks, firstFix: firstFix };
+  }
+  function renderFeedback(r) {
+    $('#ivOut').innerHTML =
+      '<div class="big"><span class="n">' + r.score + '</span><span class="of">/ 100</span></div>' +
+      '<div class="verdict">' + (r.firstFix ? 'Fix this first: ' + esc(r.firstFix.label.toLowerCase()) + '.' : 'Strong answer. Say it out loud once more.') + '</div>' +
+      '<ul class="checks">' + r.checks.map(function (c) {
+        return '<li><span class="pill ' + c.status + '">' + PILL[c.status] + '</span><div><div class="t">' + esc(c.label) + '</div><div class="d">' + esc(c.detail) + '</div></div></li>';
+      }).join('') + '</ul>' +
+      '<p class="note" id="ivProgress" style="margin-top:14px">' + progressText() + '</p>';
+  }
+  function progressText() {
+    var p = state.practice;
+    if (!p.count) return 'Write your own answer and press Get feedback to start tracking your practice.';
+    var avg = Math.round(p.scores.reduce(function (a, b) { return a + b; }, 0) / p.count);
+    return 'Practice so far: ' + p.count + ' answer' + (p.count === 1 ? '' : 's') + ', average score ' + avg + '.';
+  }
+  $('#ivAnswer').value = EXAMPLE_ANSWER;
+  renderIvTypes(); renderQuestion(); renderFeedback(analyze(EXAMPLE_ANSWER, 'Behavioral'));
+  $('#ivAnswer').addEventListener('input', updateWordCount);
+  $('#ivTypes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ivt]'); if (!b) return;
+    iv.type = b.dataset.ivt; iv.idx = 0; $('#ivAnswer').value = '';
+    renderIvTypes(); renderQuestion();
+    $('#ivOut').innerHTML = '<p class="note">Write your answer, then press Get feedback.</p>';
+  });
+  $('#ivFeedback').addEventListener('click', function () {
+    var a = $('#ivAnswer').value;
+    if (!a.trim()) { $('#ivOut').innerHTML = '<p class="note">Write an answer first, then press Get feedback.</p>'; return; }
+    var r = analyze(a, iv.type);
+    state.practice.count++; state.practice.scores.push(r.score);
+    renderFeedback(r);
+  });
+  $('#ivNext').addEventListener('click', function () {
+    iv.idx = (iv.idx + 1) % QS[iv.type].length; $('#ivAnswer').value = '';
+    renderQuestion();
+    $('#ivOut').innerHTML = '<p class="note">Write your answer, then press Get feedback.</p>';
+  });
+
+  /* ---------- your Endicott path ---------- */
+  var YEAR_ORDER = ['Freshman', 'Sophomore', 'Junior', 'Senior'];
+  var YEARS = {
+    'Freshman': { title: 'Freshman year: your first internship', steps: [
+      'Take the pre-internship seminar (INT010) in the fall and/or spring. It covers choosing and securing a major-related internship.',
+      'Complete a short-term internship of at least 120 hours (INT100), usually over the summer and sometimes over winter break.',
+      'Finish the assignments that prepare you for the internship and reflect on it afterward.'] },
+    'Sophomore': { title: 'Sophomore year: your second internship', steps: [
+      'Take the online seminar (INT020), which focuses your planning on this second internship.',
+      'Complete another short-term internship of at least 120 hours (INT200), usually over the summer.',
+      'Create a Learning Agreement with your site supervisor and submit a reflective essay at the end.',
+      'Talk through both internships with your Academic Advisor and your Internship Faculty Advisor.'] },
+    'Junior': { title: 'Junior year: plan your senior internship', steps: [
+      'Start planning your senior internship early with your Internship Faculty.',
+      'The semester-long internship usually happens in the fall of senior year. Spring of junior year is possible, but it needs early planning with Internship Faculty and your academic advisor or dean.',
+      'Use the Internship Database to see where past students worked and who to contact.'] },
+    'Senior': { title: 'Senior year: the semester-long internship', steps: [
+      'Complete the semester-long senior internship (480), about 28 to 32 hours a week for 14 weeks, usually over four days. Co-ops may be five days a week.',
+      'Attend the weekly on-campus seminar. The work and seminar together earn 12 credits.',
+      'Keep working on your senior thesis, which is also part of the program.'] }
+  };
+  function renderYears() {
+    $('#yearChips').innerHTML = YEAR_ORDER.map(function (y) {
+      return '<button type="button" class="chip" data-year="' + y + '" aria-pressed="' + (state.year === y) + '">' + y + '</button>';
+    }).join('');
+    var d = YEARS[state.year];
+    $('#yearCard').innerHTML = '<span class="eyebrow">Your next steps</span><h3 style="font-size:22px;margin-top:6px">' + esc(d.title) + '</h3><ol class="steps">' +
+      d.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  }
+  $('#yearChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-year]'); if (!b) return;
+    state.year = b.dataset.year; renderYears();
+  });
+  renderYears();
+
+  function copyText(text, note, ta) {
+    function fallback() {
+      if (ta) { ta.focus(); ta.select(); note.textContent = 'Press Ctrl+C or Cmd+C to copy.'; }
+      else { note.textContent = 'Copy it here: ' + text; }
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { note.textContent = 'Copied.'; }, fallback);
+    } catch (err) { fallback(); }
+  }
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () { copyText(b.dataset.copy, $('#mailNote'), null); });
+  });
+
+  /* ---------- advisors ---------- */
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  function renderDays() {
+    $('#dayChips').innerHTML = DAYS.map(function (d) {
+      return '<button type="button" class="chip" data-day="' + d + '" aria-pressed="' + state.days.has(d) + '">' + d + '</button>';
+    }).join('');
+  }
+  renderDays();
+  $('#dayChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-day]'); if (!b) return;
+    var d = b.dataset.day;
+    if (state.days.has(d)) state.days.delete(d); else state.days.add(d);
+    renderDays();
+  });
+  function renderPacket() {
+    var saved = LISTINGS.filter(function (l) { return state.saved.has(l.id); });
+    var p = state.practice;
+    var avg = p.count ? Math.round(p.scores.reduce(function (a, b) { return a + b; }, 0) / p.count) : null;
+    var rows = [
+      { k: 'Saved internship sites', v: saved.length ? saved.map(function (l) { return l.title + ', ' + l.org; }).join('; ') : 'Save sites from Find a match.', ok: saved.length > 0, label: saved.length ? saved.length + ' saved' : 'None yet' },
+      { k: 'Resume review', v: state.resume ? 'Score ' + state.resume.score + ' of 100, ' + state.resume.flags + ' lines flagged.' : 'Review your resume and add it to the packet.', ok: !!state.resume, label: state.resume ? 'Added' : 'Not yet' },
+      { k: 'Interview practice', v: p.count ? p.count + ' answer' + (p.count === 1 ? '' : 's') + ' practiced, average score ' + avg + '.' : 'Practice at least one answer.', ok: p.count > 0, label: p.count ? 'Added' : 'Not yet' }
+    ];
+    $('#packet').innerHTML = rows.map(function (r) {
+      return '<li><div><div class="k">' + esc(r.k) + '</div><div class="v">' + esc(r.v) + '</div></div><span class="pill ' + (r.ok ? 'pass' : 'warn') + '">' + esc(r.label) + '</span></li>';
+    }).join('');
+  }
+  function buildMessage() {
+    var topic = $('#topic').value.toLowerCase();
+    var tod = { 'Mornings': 'morning', 'Afternoons': 'afternoon' }[$('#tod').value];
+    var days = DAYS.filter(function (d) { return state.days.has(d); });
+    var saved = LISTINGS.filter(function (l) { return state.saved.has(l.id); });
+    var p = state.practice, note = $('#note').value.trim();
+    var L = ['Hello,', '', 'I am an Endicott ' + state.year.toLowerCase() + ' and I would like to meet with an advisor about ' + topic + '.'];
+    L.push('I am free ' + (days.length ? 'on ' + listJoin(days) : 'most days') + (tod ? ', in the ' + tod : '') + '.');
+    if (saved.length) { L.push('', 'Internship sites I am considering:'); saved.forEach(function (l) { L.push('- ' + l.title + ', ' + l.org); }); }
+    if (state.resume) L.push('', 'My resume check score is ' + state.resume.score + ' out of 100.');
+    if (p.count) L.push((state.resume ? '' : ''), 'I have practiced ' + p.count + ' interview answer' + (p.count === 1 ? '' : 's') + ', with an average score of ' + Math.round(p.scores.reduce(function (a, b) { return a + b; }, 0) / p.count) + '.');
+    if (note) L.push('', note);
+    L.push('', 'Thank you,', '[Your name]');
+    return L.filter(function (x, i, a) { return !(x === '' && a[i - 1] === ''); }).join('\n');
+  }
+  $('#buildMsg').addEventListener('click', function () {
+    $('#msgText').value = buildMessage();
+    $('#msgCard').hidden = false; $('#copyNote').textContent = '';
+    try { $('#msgCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  });
+  $('#copyMsg').addEventListener('click', function () { copyText($('#msgText').value, $('#copyNote'), $('#msgText')); });
+  renderPacket();
+})();
+</script>
+
+</body></html>
